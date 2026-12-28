@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — MiniFind</title>
+  <meta name="description" content="How the MiniFind browser extension handles your data.">
+  <meta name="color-scheme" content="light dark">
+  <style>
+    :root {
+      --mf-bg: #ffffff;
+      --mf-fg: #1d2129;
+      --mf-muted: #5b6270;
+      --mf-border: #e3e6ec;
+      --mf-accent: #2f6fde;
+      --mf-callout-bg: #f3f6fc;
+      --mf-code-bg: #f1f3f6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --mf-bg: #15171c;
+        --mf-fg: #e6e8ec;
+        --mf-muted: #a0a6b2;
+        --mf-border: #2b2f37;
+        --mf-accent: #7fa8f5;
+        --mf-callout-bg: #1c2230;
+        --mf-code-bg: #22262e;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--mf-bg);
+      color: var(--mf-fg);
+      font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 720px; margin: 0 auto; padding: 48px 24px 80px; }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 4px; }
+    h2 { font-size: 1.25rem; margin: 40px 0 8px; padding-top: 8px; border-top: 1px solid var(--mf-border); }
+    h3 { font-size: 1rem; margin: 20px 0 4px; }
+    p, ul { margin: 8px 0; }
+    ul { padding-left: 22px; }
+    li { margin: 4px 0; }
+    a { color: var(--mf-accent); text-underline-offset: 2px; }
+    a:focus-visible { outline: 2px solid var(--mf-accent); outline-offset: 2px; border-radius: 2px; }
+    code { background: var(--mf-code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+    .updated { color: var(--mf-muted); margin: 0 0 24px; }
+    .summary { background: var(--mf-callout-bg); border-radius: 10px; padding: 16px 20px; margin: 24px 0; }
+    .summary h2 { border: 0; margin: 0 0 4px; padding: 0; font-size: 1.05rem; }
+    nav ol { columns: 2; column-gap: 32px; padding-left: 20px; margin: 8px 0 0; }
+    nav li { break-inside: avoid; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.95em; }
+    th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--mf-border); }
+    th { color: var(--mf-muted); font-weight: 600; }
+    footer { margin-top: 48px; color: var(--mf-muted); font-size: 0.9em; }
+    @media (max-width: 560px) {
+      nav ol { columns: 1; }
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr { border-bottom: 1px solid var(--mf-border); padding: 8px 0; }
+      td { border: 0; padding: 2px 0; }
+      td:first-child { font-weight: 600; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>MiniFind Privacy Policy</h1>
+  <p class="updated">Last updated: <time datetime="2026-12-27">December 27, 2026</time></p>
+
+  <p>
+    This policy explains how the MiniFind browser extension (“MiniFind”, “we”) handles information.
+    MiniFind is published by <strong>Seve71 Labs</strong>. MiniFind helps you search, highlight and
+    navigate text on the web page you are viewing.
+  </p>
+
+  <section class="summary" aria-labelledby="summary-title">
+    <h2 id="summary-title">In short</h2>
+    <ul>
+      <li>MiniFind has no server, no user accounts, no analytics and no advertising.</li>
+      <li>Page text is read inside your browser only to find matches. We do not receive it.</li>
+      <li>MiniFind does not record a search history.</li>
+      <li>Saved filters and settings are stored by Chrome and may sync across your devices through Chrome Sync.</li>
+      <li>A share link contains your search query. Anyone you give the link to can read it.</li>
+      <li>We do not sell or share your data, and we do not use it for advertising.</li>
+    </ul>
+  </section>
+
+  <nav aria-label="Contents">
+    <strong>Contents</strong>
+    <ol>
+      <li><a href="#data">Information MiniFind handles</a></li>
+      <li><a href="#storage">Where data is stored</a></li>
+      <li><a href="#share">Share links</a></li>
+      <li><a href="#permissions">Permissions</a></li>
+      <li><a href="#sharing">Sharing and Limited Use</a></li>
+      <li><a href="#retention">Retention and deletion</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="#children">Children</a></li>
+      <li><a href="#changes">Changes to this policy</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="data">1. Information MiniFind handles</h2>
+
+  <h3>Web page content</h3>
+  <p>
+    When you search a page, MiniFind reads the text of that page, including frames that Chrome allows
+    it to access, so it can find and highlight matches. This processing happens in memory, in your
+    browser. Page text is not stored by MiniFind and is not sent to us or to anyone else.
+  </p>
+
+  <h3>Text you select</h3>
+  <p>
+    If you select text and use the MiniFind keyboard shortcut or the “Find in page with MiniFind”
+    menu item, the selected text becomes your search query. MiniFind does not read password fields
+    for this purpose and does not read your clipboard.
+  </p>
+
+  <h3>Your current search</h3>
+  <p>
+    The current query, search options and results are kept in memory for the open tab, so you can
+    switch between the Find bar and the Sidepanel without retyping. They are discarded when the
+    tab is closed or navigates away.
+  </p>
+
+  <h3>Search history</h3>
+  <p>
+    MiniFind does not record your searches. A query is stored only when you choose to save it as a
+    filter or put it into a share link.
+  </p>
+
+  <h3>Saved items and settings</h3>
+  <p>When you choose to save them, MiniFind stores:</p>
+  <ul>
+    <li>saved filters (search queries and their options);</li>
+    <li>personal regex snippets;</li>
+    <li>highlight colors, theme, Focus Mode and display preferences, and default search options;</li>
+    <li>the position of the Find bar;</li>
+    <li>the list of sites where you have turned MiniFind off.</li>
+  </ul>
+
+  <h3>What you send us when you ask for help</h3>
+  <p>
+    MiniFind never sends reports by itself. If you choose to contact us, we receive what you write:
+    for example your description of the problem, your Chrome and MiniFind versions, the page address if
+    you include it, and your email address if you want a reply. The report form is a Google Form, so
+    Google processes what you enter under its own privacy policy. Reports on GitHub are public. We use
+    this information only to answer you and fix the problem.
+  </p>
+
+  <h3>Information we do not collect</h3>
+  <p>
+    The extension does not collect your name, email address, browsing history, location, financial or
+    health information, authentication credentials, or usage statistics.
+  </p>
+
+  <h2 id="storage">2. Where data is stored</h2>
+  <table>
+    <thead>
+      <tr><th scope="col">Data</th><th scope="col">Where</th><th scope="col">Who can access it</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Saved filters, regex snippets, colors and settings</td>
+        <td>Chrome extension storage (<code>chrome.storage.sync</code>)</td>
+        <td>You. If Chrome Sync is turned on, Chrome syncs these items to your Google Account and other
+          signed-in devices. Google handles this under its own privacy policy. MiniFind’s publisher
+          does not receive them.</td>
+      </tr>
+      <tr>
+        <td>Which MiniFind panel is open in each tab</td>
+        <td>Session storage (<code>chrome.storage.session</code>)</td>
+        <td>Only your browser. Cleared when the browser closes.</td>
+      </tr>
+      <tr>
+        <td>Current search and results</td>
+        <td>Memory of the open tab</td>
+        <td>Only your browser. Not saved.</td>
+      </tr>
+      <tr>
+        <td>Exported settings file</td>
+        <td>A JSON file saved where you choose</td>
+        <td>Whoever can access that file. It may contain your saved queries, so treat it with care.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    MiniFind contains no remote code and does not connect to servers run by its publisher or by any
+    third party.
+  </p>
+
+  <h2 id="share">3. Share links</h2>
+  <p>
+    When you click <strong>Share Filter</strong>, MiniFind builds a link on your device and copies it to
+    your clipboard. The search is placed in the link’s fragment (the part after <code>#</code>) and
+    contains the query, search options, the Focus Mode setting, and optionally a short passage that
+    helps locate the result. Your highlight colors are not included.
+  </p>
+  <ul>
+    <li>The fragment is not part of the request your browser sends to the website’s server.</li>
+    <li>Anyone who has the link can read the query. Scripts running on the destination page can also
+      read the fragment.</li>
+    <li>Share links are not encrypted and do not identify the sender.</li>
+  </ul>
+  <p>Only share links with people you are comfortable seeing the query.</p>
+
+  <h2 id="permissions">4. Permissions</h2>
+  <ul>
+    <li><strong>Access to websites</strong> lets MiniFind search and highlight text on the page you open it
+      on, including inside frames. You can turn MiniFind off for any site in its settings.</li>
+    <li><strong><code>storage</code></strong> saves your filters, snippets and settings, and remembers which
+      panel is open in each tab.</li>
+    <li><strong><code>sidePanel</code></strong> shows search results in Chrome’s side panel.</li>
+    <li><strong><code>contextMenus</code></strong> adds “Open MiniFind Sidepanel” to the extension icon menu
+      and “Find in page with MiniFind” to the menu for selected text.</li>
+    <li><strong><code>offscreen</code></strong> runs regular-expression searches in a background worker
+      so a slow pattern cannot freeze the page.</li>
+  </ul>
+
+  <h2 id="sharing">5. Sharing and Limited Use</h2>
+  <p>
+    We do not sell, rent, transfer or share your information, and we do not use it for advertising,
+    for credit decisions, or to build user profiles. No person reads your data, except the messages you
+    choose to send us.
+  </p>
+  <p>
+    The use of information received from Chrome APIs will adhere to the
+    <a href="https://developer.chrome.com/docs/webstore/program-policies/policies">Chrome Web Store User Data Policy</a>,
+    including the <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">Limited Use</a>
+    requirements.
+  </p>
+
+  <h2 id="retention">6. Retention and deletion</h2>
+  <ul>
+    <li>The current search is discarded when the tab closes or navigates.</li>
+    <li>Saved filters, snippets and settings stay until you delete them in MiniFind or uninstall the
+      extension.</li>
+    <li>Uninstalling MiniFind removes the data it stores on this device. Data already synced by Chrome
+      Sync is managed by Google; you can clear it in your Google Account’s Chrome Sync settings.</li>
+    <li>Problem reports are kept until the problem is resolved. To have yours deleted sooner, email us at
+      <a href="mailto:seve71labs@gmail.com">seve71labs@gmail.com</a>.</li>
+    <li>You can export your settings and saved filters to a file, and import them again, from
+      MiniFind’s settings page.</li>
+  </ul>
+
+  <h2 id="security">7. Security</h2>
+  <p>
+    MiniFind keeps your data inside Chrome’s extension storage and does not transmit it. Its on-page
+    interface runs inside a separate shadow root, apart from the website’s own elements. Data synced by Chrome is protected
+    by Google’s Chrome Sync security. No method of storage is perfectly secure, so please protect your
+    device, your Google Account and any exported files.
+  </p>
+
+  <h2 id="children">8. Children</h2>
+  <p>
+    MiniFind is a general-purpose tool and is not directed at children. It does not knowingly collect
+    personal information from anyone, including children.
+  </p>
+
+  <h2 id="changes">9. Changes to this policy</h2>
+  <p>
+    If MiniFind starts handling information differently, we will update this page and the date at the
+    top before the new version is released. Significant changes will also be noted in the extension’s
+    release notes.
+  </p>
+
+  <h2 id="contact">10. Contact</h2>
+  <p>
+    For questions about this policy or a deletion request, email <a href="mailto:seve71labs@gmail.com">seve71labs@gmail.com</a>.
+    To report a problem with MiniFind, use the
+    <a href="https://forms.gle/aPscjtHZX1QBdqHRA" target="_blank" rel="noopener noreferrer">report form</a>. You do not need an account, and
+    you can leave an email address if you want a reply. You can also
+    <a href="https://github.com/seve71labs/minifind-ext/issues">open an issue on GitHub</a>, which is public. More help is on the
+    <a href="../#support">MiniFind support page</a>.
+  </p>
+
+  <footer>© 2026 Seve71 Labs. MiniFind is not affiliated with Google.</footer>
+</main>
+</body>
+</html>

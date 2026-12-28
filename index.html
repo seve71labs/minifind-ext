@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniFind: find in page for Chrome</title>
+<meta name="description" content="MiniFind is a Chrome extension that searches for several words at once, gives each its own color and dims the rest of the page.">
+<meta property="og:title" content="MiniFind">
+<meta property="og:description" content="Search a page for several words at once, each in its own color.">
+<meta property="og:image" content="https://seve71labs.github.io/minifind-ext/img/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon-32.png">
+<style>
+/* Self-contained on purpose: no fonts, scripts or trackers from other sites. */
+:root{color-scheme:light dark;--mf-deep:#06323a;--mf-teal:#0b93a1;--mf-yellow:#ffd43b;--mf-ink:#1c1b29;
+--mf-bg:light-dark(#ffffff,#0b1f24);--mf-text:light-dark(#1c1b29,#e9f1f2);--mf-muted:light-dark(#4f5b66,#a9bcc0);
+--mf-tint:light-dark(#dff2f4,#0e2c33);--mf-line:light-dark(#d5dde0,#24434a);--mf-link:light-dark(#08707b,#6fd6df);--mf-bar:light-dark(#f7f6fb,#1b212c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--mf-bg);color:var(--mf-text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Helvetica Neue",Arial,sans-serif;line-height:1.08;margin:0;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(44px,6.4vw,80px)}h2{font-size:clamp(30px,3.8vw,46px)}h3{font-size:19px;line-height:1.25;letter-spacing:0}
+p{margin:0}a{color:var(--mf-link);text-underline-offset:3px}img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--mf-teal);outline-offset:3px;border-radius:4px}
+code,kbd{font:.88em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+kbd{border:1px solid currentColor;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.band{padding:clamp(56px,8vw,112px) max(5vw,20px)}.in{max-width:1180px;margin:0 auto}
+.lead{font-size:clamp(18px,1.6vw,21px);max-width:34em;margin-top:18px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:12px;background:var(--mf-yellow);color:var(--mf-ink);font-weight:700;text-decoration:none;transition:transform 140ms ease}
+.btn:hover{transform:translateY(-2px)}
+.hero{position:relative;background:var(--mf-deep);color:#fff;overflow:hidden;--mf-link:#fff}
+.hero nav{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;padding:22px max(5vw,20px)}
+.hero nav img{width:150px}.hero nav a:not(:first-child){text-decoration:none;padding:10px 0}.hero nav a:not(:first-child):hover{text-decoration:underline}
+.hero nav a:nth-child(2){margin-left:auto}
+.hero .say{position:relative;z-index:1;padding:clamp(48px,9vh,110px) max(5vw,20px) clamp(72px,12vh,140px);width:min(50%,680px)}
+.hero .lens{position:absolute;inset:78px 0 0 auto;width:49%;height:calc(100% - 78px);object-fit:cover}
+.hero .lead{color:#cfe6e9}.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:32px}.cta span{color:#cfe6e9}
+.demo{margin-top:36px;border:1px solid var(--mf-line);border-radius:18px;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px;background:var(--mf-bar);border-bottom:1px solid var(--mf-line)}
+.bar input{flex:1 1 220px;min-height:46px;padding:0 14px;border:1.5px solid #3c5ba9;border-radius:10px;background:light-dark(#fff,#252d3a);color:inherit;font:16px system-ui,sans-serif}
+.bar output{font:15px ui-monospace,Menlo,monospace;min-width:4.5em;text-align:center;color:var(--mf-muted)}
+.bar button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:46px;min-height:46px;padding:0 12px;border:1px solid var(--mf-line);border-radius:10px;background:light-dark(#fff,#252d3a);color:inherit;font:600 15px system-ui,sans-serif;cursor:pointer;transition:background-color 140ms ease,color 140ms ease}
+.bar button[aria-pressed=true]{background:#3c5ba9;color:#fff;border-color:#3c5ba9}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.text{padding:clamp(22px,4vw,48px);font:19px/1.75 Georgia,"Times New Roman",serif;columns:2 320px;column-gap:56px;transition:background-color 200ms ease,color 200ms ease}
+.text p{margin-bottom:16px;break-inside:avoid}.text.dim{background:light-dark(#626167,#050b0d);color:light-dark(#1f1e24,#5d6b70)}
+.note{font-size:15px;color:var(--mf-muted);margin-top:14px}
+.focus{background:#201f2b;color:#fff}.focus .lead{color:#d0ceda}.focus img{width:100%;margin-top:44px;border-radius:16px}
+.panel{background:var(--mf-tint);padding-bottom:0}.panel .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:clamp(32px,6vw,96px);align-items:end}
+.panel .words{align-self:center;padding-bottom:clamp(56px,8vw,112px)}.panel img{width:100%;border-radius:18px 18px 0 0;box-shadow:0 -8px 50px rgb(6 50 58/.22)}
+.tools{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:34px 48px}
+.tools li{display:flex;gap:16px}.tools .ic{width:30px;height:30px;color:var(--mf-teal)}.tools p{color:var(--mf-muted);margin-top:4px}
+.guide{background:var(--mf-deep);color:#fff}.guide ol{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:40px 56px}
+.guide h3{font-size:26px;margin-bottom:12px}.guide mark{color:var(--mf-ink);border-radius:8px;padding:2px 10px}.guide li p{color:#cfe6e9;margin-bottom:10px}
+.share{background:var(--mf-tint)}.share .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:48px 56px;margin-top:44px}
+.share img{width:100%;border-radius:16px;box-shadow:0 10px 40px rgb(6 50 58/.18)}.share h3{font-size:26px;margin:28px 0 10px}.share ol{margin:0;padding-left:24px}.share li{margin:8px 0;padding-left:4px}
+.share .ic{vertical-align:-5px;margin:0 2px}.know{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px 48px;margin:52px 0 0;padding-top:32px;border-top:1px solid light-dark(#a9d3d8,#24434a)}
+.know dt{font-weight:700}.know dd{margin:4px 0 0;color:var(--mf-muted)}
+.private{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 72px;align-items:center}.private p{font-size:19px}.private p+p{margin-top:14px}
+.support{background:var(--mf-yellow);color:var(--mf-ink);--mf-link:var(--mf-ink)}.support .btn{background:var(--mf-ink);color:#fff}.support .cta span{color:var(--mf-ink)}
+.support .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px 72px}.support ul{margin:12px 0 0;padding-left:20px}.support li{margin:6px 0}
+.faq details{border-top:1px solid var(--mf-line)}.faq details:last-child{border-bottom:1px solid var(--mf-line)}.faq div{margin-top:32px}
+.faq summary{cursor:pointer;font-weight:650;font-size:18px;padding:18px 0}.faq details p{max-width:44em;padding-bottom:16px;color:var(--mf-muted)}
+footer{background:var(--mf-deep);color:#cfe6e9;--mf-link:#fff;padding:32px max(5vw,20px)}footer .in{display:flex;flex-wrap:wrap;gap:10px 28px}footer span{margin-right:auto}
+::highlight(k0){background:#e6f15c;color:#1c1b29}::highlight(k1){background:#fc83c1;color:#1c1b29}::highlight(k2){background:#6abb94;color:#1c1b29}::highlight(k3){background:#93a6fe;color:#1c1b29}::highlight(k4){background:#fea034;color:#1c1b29}::highlight(now){background:#e03131;color:#fff}
+@media(max-width:820px){.hero .say{width:auto;padding-bottom:0}.hero .lens{position:static;width:100%;height:auto;aspect-ratio:5/4;margin-top:12px}
+.hero nav a:nth-child(2){margin-left:0}.hero nav a:first-child{flex-basis:100%}.panel .in{grid-template-columns:minmax(0,1fr)}.panel .words{padding-bottom:0}.panel img{max-width:380px;margin:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav aria-label="Main"><a href="./"><img src="img/logo.svg" width="502" height="160" alt="MiniFind"></a><a href="#features">Features</a><a href="#guide">How to use it</a><a href="#share">Sharing</a><a href="#support">Support</a></nav>
+  <img class="lens" src="img/lens.svg" alt="">
+  <div class="say">
+    <h1>Find more. Stay&nbsp;focused.</h1>
+    <p class="lead">MiniFind is a Chrome extension for searching the page you are reading. Look for several words at once, see each in its own color, and dim everything else.</p>
+    <!-- When the store listing is live, replace the next line with:
+    <p class="cta"><a class="btn" href="STORE URL">Add to Chrome</a><span>Free, no account needed</span></p> -->
+    <p class="cta"><a class="btn" href="#try">Try it on this page</a><span>Coming soon to the Chrome Web Store</span></p>
+  </div>
+</header>
+<main>
+<section class="band" id="try"><div class="in">
+  <h2>Every word gets its own color</h2>
+  <p class="lead">Separate words with <code>|</code>. Change the search below and watch the text.</p>
+  <div class="demo">
+    <div class="bar" role="search">
+      <input id="q" type="text" value="tide | moon | water" aria-label="Words to find in the sample text" autocomplete="off" spellcheck="false">
+      <output id="n" for="q">0/0</output>
+      <button id="prev" type="button" aria-label="Previous match"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 12l4-4 4 4"/></svg></button>
+      <button id="next" type="button" aria-label="Next match"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>
+      <button id="dim" type="button" aria-pressed="false"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="1.4" fill="currentColor" stroke="none"/></svg>Focus Mode</button>
+    </div>
+    <div class="text" id="t">
+      <p>Twice a day the sea climbs the beach and slips away again. The moon does most of the work: its gravity pulls the ocean into a gentle bulge, and as the Earth turns, each coast passes through it. That is high tide.</p>
+      <p>The sun helps too. When sun and moon line up, at new moon and full moon, their pull adds together and the tide runs higher than usual. Sailors call this a spring tide, though it has nothing to do with the season.</p>
+      <p>A tide table lists the time and height of each high and low tide. Look for the lowest number of the day, then arrive an hour before it. The water turns slowly at first, then quickly, so keep an eye on the way back.</p>
+      <p>Rock pools hold crabs, anemones and small fish until the water returns. Step on bare rock, lift stones gently and put them back as you found them.</p>
+    </div>
+  </div>
+  <p class="note">This is a small demo of the idea. The extension does this on the web pages you visit.</p>
+</div></section>
+
+<section class="band focus" id="features"><div class="in">
+  <h2>Focus Mode turns down the rest of the page</h2>
+  <p class="lead">Your matches stay bright while the text around them fades. You choose how dark it gets.</p>
+  <picture><source media="(max-width:820px)" srcset="img/focus-mode-small.png" width="1200" height="1280"><img src="img/focus-mode.png" width="2240" height="1440" loading="lazy" alt="An article dimmed to grey with the words tide, moon and water still bright, and the MiniFind bar in the corner showing match 1 of 15."></picture>
+</div></section>
+
+<section class="band panel"><div class="in">
+  <div class="words"><h2>See every match in a list</h2>
+  <p class="lead">Open the Sidepanel to read each result with the words around it, then click one to jump there. It stays open as you change tabs, and your search moves with you between the bar and the panel.</p></div>
+  <img src="img/sidepanel.png" width="720" height="1120" loading="lazy" alt="The MiniFind Sidepanel listing numbered results with the matching words highlighted.">
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>More precise when you need it</h2>
+  <ul class="tools">
+      <li><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="14.5" font-size="11" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">Aa</text></svg><div><h3>Match Case</h3><p>Tells “Apple” from “apple”.</p></div></li>
+      <li><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5v10M16.5 5v10"/><text x="10" y="13.5" font-size="10" font-family="ui-monospace,monospace" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">ab</text></svg><div><h3>Whole Word</h3><p>Finds “art” without “start” or “party”. Handles accented letters too.</p></div></li>
+      <li><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 12c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0" fill="none"/></svg><div><h3>Fuzzy search</h3><p>Finds close spellings when you are not sure how a word is written.</p></div></li>
+      <li><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="14.5" font-size="12" font-family="ui-monospace,monospace" font-weight="500" text-anchor="middle" fill="currentColor" stroke="none">.*</text></svg><div><h3>Regex</h3><p>Searches by pattern. Ready-made ones cover emails, links, dates and prices.</p></div></li>
+      <li><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4h8v12l-4-3-4 3V4z"/></svg><div><h3>Save Filter</h3><p>Keeps up to 10 searches. They follow you through Chrome Sync when it is on.</p></div></li>
+      <li><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="10" r="2"/><circle cx="15.5" cy="4" r="2"/><circle cx="15.5" cy="16" r="2"/><path d="M6.3 9.1l7.4-4.1M6.3 10.9l7.4 4.1"/></svg><div><h3>Share Filter</h3><p>Copies a link that opens the page with your search already applied. <a href='#share'>See how it works</a></p></div></li>
+  </ul>
+</div></section>
+
+<section class="band guide" id="guide"><div class="in">
+  <h2>How to use MiniFind</h2>
+  <ol>
+    <li><h3><mark style="background:#ffd43b">Open it</mark></h3>
+      <p>Click the MiniFind icon in the toolbar.</p>
+      <p>Or select text and press <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>F</kbd> (<kbd>Option</kbd> <kbd>Shift</kbd> <kbd>F</kbd> on Mac) to search for it straight away.</p></li>
+    <li><h3><mark style="background:#a9e34b">Type your words</mark></h3>
+      <p>Put <code>|</code> between words to search for up to ten at once.</p>
+      <p>Drag the bar anywhere if it covers something, or hide it down to a small logo.</p></li>
+    <li><h3><mark style="background:#63e6be">Move through matches</mark></h3>
+      <p><kbd>Enter</kbd> goes to the next match, <kbd>Shift</kbd> <kbd>Enter</kbd> to the previous one.</p>
+      <p><kbd>Esc</kbd> closes the bar and clears the highlights.</p></li>
+  </ol>
+</div></section>
+
+<section class="band share" id="share"><div class="in">
+  <h2>Show someone the exact spot on a page</h2>
+  <p class="lead">Share Filter turns your search into a link. Use it to point a colleague to one clause in a long policy, or a friend to one line in an article.</p>
+  <div class="two">
+    <div><img src="img/share-send.png" width="1240" height="1040" loading="lazy" alt="The sender’s page: the words harbour office are the selected match, and MiniFind says Link copied to clipboard.">
+    <h3>You copy the link</h3>
+    <ol><li>Search, then move to the result you want to show.</li><li>Click <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="10" r="2"/><circle cx="15.5" cy="4" r="2"/><circle cx="15.5" cy="16" r="2"/><path d="M6.3 9.1l7.4-4.1M6.3 10.9l7.4 4.1"/></svg> <b>Share Filter</b> in the bar or the Sidepanel.</li><li>Paste the link into a chat or an email.</li></ol></div>
+    <div><img src="img/share-open.png" width="1240" height="1040" loading="lazy" alt="The recipient’s page: the same search is filled in, harbour office is selected, and MiniFind says Opened the shared position.">
+    <h3>They open it</h3>
+    <ol><li>The page opens with your search already filled in.</li><li>MiniFind goes straight to the result you picked.</li><li>They can keep searching from there, in their own colors.</li></ol></div>
+  </div>
+  <dl class="know">
+    <div><dt>They need MiniFind too</dt><dd>Without it the link still opens the page, but nothing is searched or highlighted.</dd></div>
+    <div><dt>The search is readable</dt><dd>Anyone who has the link can see the words you searched for, so leave out anything private.</dd></div>
+    <div><dt>When a page repeats itself</dt><dd>If the same line appears twice, word for word, MiniFind cannot tell which one you mean. It then shows a <b>Copy without position</b> button, which shares the search alone.</dd></div>
+  </dl>
+</div></section>
+
+<section class="band"><div class="in private">
+  <h2>Your searches stay in your browser</h2>
+  <div><p>MiniFind has no server, no account, no analytics and no ads. It reads page text only to find your words, and never sends it anywhere.</p>
+  <p>Saved filters and settings are kept by Chrome. <a href="privacy/">Read the privacy policy</a></p></div>
+</div></section>
+
+<section class="band support" id="support"><div class="in">
+  <div><h2>Something not working?</h2>
+  <p class="lead">Tell us what happened. You do not need an account.</p>
+  <p class="cta"><a class="btn" href="https://forms.gle/aPscjtHZX1QBdqHRA" target="_blank" rel="noopener noreferrer">Report a problem</a><span>Opens a Google Form</span></p></div>
+  <div><h3>These details help us most</h3>
+  <ul><li>What you did, and what happened instead</li><li>The page address, if it is public</li><li>Your MiniFind version, shown in Settings under About</li></ul>
+  <p style="margin-top:16px">You can also email <a href="mailto:seve71labs@gmail.com">seve71labs@gmail.com</a> or, with a GitHub account, <a href="https://github.com/seve71labs/minifind-ext/issues">open a public issue</a>. Please leave out passwords and private information.</p></div>
+</div></section>
+
+<section class="band faq" id="questions"><div class="in">
+  <h2>Common questions</h2>
+  <div>
+      <details><summary>MiniFind does not open on a page</summary><p>If the toolbar icon shows a red “!”, MiniFind cannot run on that tab. Reload the page first: tabs that were already open when MiniFind was installed or updated need one reload.</p><p>MiniFind cannot run on Chrome’s own pages (such as <code>chrome://settings</code>), the Chrome Web Store or Google Sheets. Also check that the site is not turned off in Settings, under <b>Site-specific settings</b>.</p></details>
+      <details><summary>The keyboard shortcut does nothing</summary><p>Another extension may already use it. You can choose a different one at <code>chrome://extensions/shortcuts</code>.</p></details>
+      <details><summary>I can’t find MiniFind in the right-click menu</summary><p>Select some text first, then right-click the selection and choose <b>Find in page with MiniFind</b>.</p></details>
+      <details><summary>A word is on the page, but MiniFind does not find it</summary><p>Check whether Match Case, Whole Word or Regex is on. MiniFind searches text only, so it cannot read words inside images. A phrase that continues into the next paragraph is not matched; search for a shorter part of it.</p></details>
+      <details><summary>A shared link does not show the search</summary><p>The other person needs MiniFind installed too. Some chat apps cut off long links, which removes the search from them; try sending the link by email instead. If the page loads more text as you scroll, choose <b>Try search again</b> once it has.</p></details>
+      <details><summary>My filter could not be saved</summary><p>Chrome limits how much an extension can sync. Delete a saved filter you no longer need, or shorten the search, then save again.</p></details>
+  </div>
+</div></section>
+</main>
+<footer><div class="in"><span>© 2026 Seve71 Labs. MiniFind is not affiliated with Google.</span><a href="privacy/">Privacy policy</a><a href="#support">Support</a></div></footer>
+<script>
+{
+  const $ = (id) => document.getElementById(id), text = $("t"), ok = "highlights" in CSS;
+  let hits = [], at = 0;
+  const paint = () => {
+    $("n").textContent = `${hits.length ? at + 1 : 0}/${hits.length}`;
+    if (!ok) return;
+    CSS.highlights.clear();
+    for (let k = 0; k < 5; k++) CSS.highlights.set("k" + k, new Highlight(...hits.filter((h, i) => h.k === k && i !== at).map((h) => h.r)));
+    if (hits[at]) CSS.highlights.set("now", new Highlight(hits[at].r));
+  };
+  const find = () => {
+    const words = $("q").value.toLowerCase().split("|").map((w) => w.trim()).filter(Boolean);
+    hits = []; at = 0;
+    for (const p of text.querySelectorAll("p")) {
+      const node = p.firstChild, low = node.data.toLowerCase(), here = [];
+      words.forEach((w, k) => {
+        for (let i = low.indexOf(w); i >= 0; i = low.indexOf(w, i + w.length)) {
+          const r = new Range(); r.setStart(node, i); r.setEnd(node, i + w.length); here.push({ r, k: k % 5, i });
+        }
+      });
+      hits.push(...here.sort((a, b) => a.i - b.i));
+    }
+    paint();
+  };
+  const move = (step) => { if (hits.length) { at = (at + step + hits.length) % hits.length; paint(); } };
+  $("q").addEventListener("input", find);
+  $("q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); move(e.shiftKey ? -1 : 1); } });
+  $("prev").addEventListener("click", () => move(-1));
+  $("next").addEventListener("click", () => move(1));
+  $("dim").addEventListener("click", () => $("dim").setAttribute("aria-pressed", String(text.classList.toggle("dim"))));
+  find();
+}
+</script>
+</body>
+</html>
